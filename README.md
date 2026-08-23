@@ -6,8 +6,9 @@ Steam's dynamic collections can filter on tags, features, platforms and so on, b
 
 ## Features
 
-- **Exclude mode**: hide games that belong to the selected collections
-- **Include mode**: keep only games that belong to the selected collections
+- **Exclude** games that belong to the selected collections
+- **Include only** games that belong to the selected collections
+- Both lists apply at once: inclusions narrow the pool, then exclusions are removed from it
 - Set directly **inside Steam's own filter editor**, alongside the native filters
 - Also available while **creating** a new dynamic collection
 - Rules are set **per dynamic collection**, and stack on top of Steam's own filters
@@ -28,7 +29,7 @@ exclude-collections-in-collection/
 
 ## Usage
 
-Open a dynamic collection's filter editor in your library, or start creating a new dynamic collection. Two extra buckets appear next to Steam's own, **Exclude collections** and **Include collections**. Pick collections from the dropdown; click a chip to remove it. Changes apply immediately, and a collection already used by one bucket is greyed out in the other.
+Open a dynamic collection's filter editor in your library, or start creating a new dynamic collection. Two extra buckets appear next to Steam's own, **Exclude collections** and **Include collections**. They can be used together: what the include list keeps is what the exclude list then trims. Pick collections from the dropdown; click a chip to remove it. Changes apply immediately, and a collection already used by one bucket is greyed out in the other.
 
 The same rules can also be edited from **Exclude collections in collection** in the Millennium Library Manager, which additionally lists every rule you have set.
 

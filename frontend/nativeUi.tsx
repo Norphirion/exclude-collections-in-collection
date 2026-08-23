@@ -118,8 +118,7 @@ let creationWatcher: ReturnType<typeof setInterval> | null = null;
 
 function readSelection(targetId: string | null, mode: FilterMode): string[] {
 	if (!targetId) return pending[mode];
-	const rule = hooks?.getRules()[targetId];
-	return rule && rule.mode === mode ? rule.sourceIds : [];
+	return hooks?.getRules()[targetId]?.[mode] ?? [];
 }
 
 function writeSelection(targetId: string | null, mode: FilterMode, ids: string[]): void {
@@ -153,7 +152,15 @@ function renderBucket(host: HTMLElement, surface: Surface, mode: FilterMode, cls
 					data: c.id,
 					// Collections already used by the other bucket stay listed but
 					// greyed, so it is visible why they cannot be picked twice.
-					label: takenByOther.includes(c.id) ? <span style={{ opacity: 0.35 }}>{c.name}</span> : c.name,
+					// Upper-cased through CSS rather than in the string: Steam writes
+					// collection names that way everywhere it shows them, so a name the
+					// user happened to type in capitals no longer stands out, and the
+					// value stays readable to screen readers and to copy and paste.
+					label: (
+						<span style={{ textTransform: 'uppercase', opacity: takenByOther.includes(c.id) ? 0.35 : undefined }}>
+							{c.name}
+						</span>
+					),
 				}))}
 				selectedOption={null}
 				strDefaultLabel={available.length ? 'Add a collection…' : 'All added'}
@@ -206,7 +213,15 @@ function renderBucket(host: HTMLElement, surface: Surface, mode: FilterMode, cls
 								refresh();
 							}}
 						>
-							<span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
+							<span
+								style={{
+									overflow: 'hidden',
+									textOverflow: 'ellipsis',
+									whiteSpace: 'nowrap',
+									minWidth: 0,
+									textTransform: 'uppercase',
+								}}
+							>
 								{collection ? collection.name : id}
 							</span>
 							<IconsModule.Close style={{ width: '10px', height: '10px', color: '#e05c5c', flexShrink: 0 }} />

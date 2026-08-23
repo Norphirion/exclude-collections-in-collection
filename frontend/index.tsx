@@ -2,7 +2,7 @@ import { IconsModule, definePlugin, Field, DialogButton, DropdownItem, ToggleFie
 import { useState, useEffect, useMemo } from 'react';
 import { FilterEngine, listCollections } from './engine';
 import { loadRules, saveRules } from './storage';
-import { CollectionInfo, FilterMode, RuleMap } from './types';
+import { CollectionInfo, CollectionRule, FilterMode, RuleMap, emptyRule, ruleIsEmpty } from './types';
 import { startNativeUi, stopNativeUi } from './nativeUi';
 
 const engine = new FilterEngine();
@@ -73,10 +73,19 @@ async function waitForStore(timeoutMs = 180000, fast = false): Promise<boolean> 
 	return false;
 }
 
+function describeRule(rule: CollectionRule): string {
+	const parts: string[] = [];
+	if (rule.include.length) parts.push(`including only ${rule.include.length} collection(s)`);
+	if (rule.exclude.length) parts.push(`excluding ${rule.exclude.length} collection(s)`);
+	if (parts.length === 0) return 'No rule: this collection is untouched';
+	return parts.join(', then ').replace(/^./, (c) => c.toUpperCase());
+}
+
 const SettingsContent = () => {
 	const [rules, setRules] = useState<RuleMap>({});
 	const [collections, setCollections] = useState<CollectionInfo[]>([]);
 	const [targetId, setTargetId] = useState<string>('');
+	const [mode, setMode] = useState<FilterMode>('exclude');
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
@@ -103,7 +112,9 @@ const SettingsContent = () => {
 		if (!targetId && targets.length > 0) setTargetId(targets[0].id);
 	}, [targets, targetId]);
 
-	const currentRule = rules[targetId] ?? { mode: 'exclude' as FilterMode, sourceIds: [] };
+	const currentRule = rules[targetId] ?? emptyRule();
+	const edited = currentRule[mode];
+	const other = currentRule[mode === 'exclude' ? 'include' : 'exclude'];
 
 	const commit = (next: RuleMap) => {
 		setRules(next);
@@ -111,15 +122,21 @@ const SettingsContent = () => {
 		engine.applyRules(next);
 	};
 
-	const setMode = (mode: FilterMode) => {
-		commit({ ...rules, [targetId]: { ...currentRule, mode } });
-	};
-
 	const toggleSource = (sourceId: string) => {
-		const sourceIds = currentRule.sourceIds.includes(sourceId)
-			? currentRule.sourceIds.filter((id) => id !== sourceId)
-			: [...currentRule.sourceIds, sourceId];
-		commit({ ...rules, [targetId]: { ...currentRule, sourceIds } });
+		// A collection can only be on one side at a time, so picking it here takes
+		// it off the other list rather than leaving a contradictory rule behind.
+		const sourceIds = edited.includes(sourceId)
+			? edited.filter((id) => id !== sourceId)
+			: [...edited, sourceId];
+		const rule: CollectionRule = {
+			...currentRule,
+			[mode]: sourceIds,
+			[mode === 'exclude' ? 'include' : 'exclude']: other.filter((id) => !sourceIds.includes(id)),
+		};
+		const next = { ...rules };
+		if (ruleIsEmpty(rule)) delete next[targetId];
+		else next[targetId] = rule;
+		commit(next);
 	};
 
 	const clearRule = () => {
@@ -151,13 +168,17 @@ const SettingsContent = () => {
 				/>
 			</Field>
 
-			<Field label="Mode" description="How the collections selected below are applied" bottomSeparator="standard">
+			<Field
+				label="List to edit"
+				description="Both lists apply at once: included first, then exclusions removed"
+				bottomSeparator="standard"
+			>
 				<DropdownItem
 					rgOptions={[
 						{ label: 'Exclude games from these collections', data: 'exclude' },
 						{ label: 'Include only games from these collections', data: 'include' },
 					]}
-					selectedOption={currentRule.mode}
+					selectedOption={mode}
 					onChange={(option: any) => setMode(option.data)}
 				/>
 			</Field>
@@ -165,18 +186,22 @@ const SettingsContent = () => {
 			{sources
 				.filter((c) => c.id !== targetId)
 				.map((c) => (
-					<Field key={c.id} label={c.name} bottomSeparator="standard" focusable>
-						<ToggleField checked={currentRule.sourceIds.includes(c.id)} onChange={() => toggleSource(c.id)} />
+					<Field
+						key={c.id}
+						label={c.name}
+						description={
+							other.includes(c.id) ? `Currently in the ${mode === 'exclude' ? 'include' : 'exclude'} list` : undefined
+						}
+						bottomSeparator="standard"
+						focusable
+					>
+						<ToggleField checked={edited.includes(c.id)} onChange={() => toggleSource(c.id)} />
 					</Field>
 				))}
 
 			<Field
 				label="Active rule"
-				description={
-					currentRule.sourceIds.length === 0
-						? 'No rule: this collection is untouched'
-						: `${currentRule.mode === 'exclude' ? 'Excluding' : 'Including only'} ${currentRule.sourceIds.length} collection(s)`
-				}
+				description={describeRule(currentRule)}
 				bottomSeparator="none"
 			>
 				<DialogButton onClick={clearRule}>Clear</DialogButton>
@@ -198,8 +223,12 @@ let dismounted = false;
  */
 function applyRule(collectionId: string, mode: FilterMode, sourceIds: string[]): void {
 	const rules = loadRules();
-	if (sourceIds.length === 0) delete rules[collectionId];
-	else rules[collectionId] = { mode, sourceIds };
+	// Only the list being edited is replaced. Writing the whole rule here is what
+	// used to wipe the other list the moment a collection was picked in the other
+	// bucket, without telling anyone.
+	const next: CollectionRule = { ...(rules[collectionId] ?? emptyRule()), [mode]: sourceIds };
+	if (ruleIsEmpty(next)) delete rules[collectionId];
+	else rules[collectionId] = next;
 	saveRules(rules);
 	engine.applyRules(rules);
 }

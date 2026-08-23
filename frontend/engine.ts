@@ -1,4 +1,4 @@
-import { CollectionInfo, RuleMap } from './types';
+import { CollectionInfo, RuleMap, ruleIsEmpty } from './types';
 
 /**
  * Steam locks every method on a collection's filter object down as a
@@ -20,6 +20,12 @@ const WATCH_INTERVAL_MS = 3000;
 
 interface WrapEntry {
 	origFilter: any;
+}
+
+/** The app ids behind one rule, resolved from its source collections. */
+interface RuleSets {
+	include: Set<number>;
+	exclude: Set<number>;
 }
 
 function setsEqual(a: Set<number>, b: Set<number>): boolean {
@@ -62,18 +68,17 @@ export function listCollections(): CollectionInfo[] {
 
 export class FilterEngine {
 	private wrapped = new Map<string, WrapEntry>();
-	private sourceSets = new Map<string, Set<number>>();
+	private sourceSets = new Map<string, RuleSets>();
 	private rules: RuleMap = {};
 	private watchTimer: ReturnType<typeof setInterval> | null = null;
 
-	/** Union of the app ids held by every source collection of a rule. */
-	private buildSet(targetId: string): Set<number> {
+	/** Union of the app ids held by the given source collections. */
+	private buildOneSet(sourceIds: string[]): Set<number> {
 		const store = getStore();
-		const rule = this.rules[targetId];
 		const set = new Set<number>();
-		if (!store || !rule) return set;
+		if (!store) return set;
 
-		for (const sourceId of rule.sourceIds) {
+		for (const sourceId of sourceIds) {
 			// `apps` holds bare app ids, whereas `allApps` maps every id to an
 			// overview and sorts the result. Since this runs on a timer, take the
 			// cheap one whenever it is available.
@@ -91,6 +96,13 @@ export class FilterEngine {
 		return set;
 	}
 
+	/** Both sides of a rule, resolved together. */
+	private buildSets(targetId: string): RuleSets {
+		const rule = this.rules[targetId];
+		if (!rule) return { include: new Set<number>(), exclude: new Set<number>() };
+		return { include: this.buildOneSet(rule.include), exclude: this.buildOneSet(rule.exclude) };
+	}
+
 	/**
 	 * Rebuilds every cached set. Never called from inside `Matches`: reading a
 	 * source collection can itself trigger an `UpdateApps` pass, and rebuilding
@@ -98,7 +110,7 @@ export class FilterEngine {
 	 */
 	private rebuildSets(): void {
 		for (const targetId of Object.keys(this.rules)) {
-			this.sourceSets.set(targetId, this.buildSet(targetId));
+			this.sourceSets.set(targetId, this.buildSets(targetId));
 		}
 	}
 
@@ -133,7 +145,7 @@ export class FilterEngine {
 					// for instance during Steam's start-up.
 					this.wrap(targetId);
 					if (this.wrapped.has(targetId)) {
-						this.sourceSets.set(targetId, this.buildSet(targetId));
+						this.sourceSets.set(targetId, this.buildSets(targetId));
 						this.refresh(targetId);
 					}
 					continue;
@@ -141,9 +153,11 @@ export class FilterEngine {
 
 				this.ensureStillWrapped(targetId);
 
-				const next = this.buildSet(targetId);
+				const next = this.buildSets(targetId);
 				const previous = this.sourceSets.get(targetId);
-				if (previous && setsEqual(previous, next)) continue;
+				if (previous && setsEqual(previous.include, next.include) && setsEqual(previous.exclude, next.exclude)) {
+					continue;
+				}
 				this.sourceSets.set(targetId, next);
 				this.refresh(targetId);
 			} catch (error) {
@@ -181,10 +195,12 @@ export class FilterEngine {
 		Object.defineProperty(wrapper, 'Matches', {
 			value: (app: any) => {
 				if (!origFilter.Matches(app)) return false;
-				const rule = this.rules[targetId];
-				const set = this.sourceSets.get(targetId);
-				if (!rule || !set) return true;
-				return rule.mode === 'exclude' ? !set.has(app.appid) : set.has(app.appid);
+				const sets = this.sourceSets.get(targetId);
+				if (!sets) return true;
+				// An empty include list means the rule does not narrow the pool, so
+				// exclusions still work on their own.
+				if (sets.include.size > 0 && !sets.include.has(app.appid)) return false;
+				return !sets.exclude.has(app.appid);
 			},
 			configurable: true,
 			enumerable: true,
@@ -244,8 +260,7 @@ export class FilterEngine {
 		this.rules = rules;
 
 		for (const targetId of Array.from(this.wrapped.keys())) {
-			const rule = rules[targetId];
-			if (!rule || rule.sourceIds.length === 0) {
+			if (ruleIsEmpty(rules[targetId])) {
 				this.unwrap(targetId);
 				this.refresh(targetId);
 			}
@@ -254,7 +269,7 @@ export class FilterEngine {
 		this.rebuildSets();
 
 		for (const [targetId, rule] of Object.entries(rules)) {
-			if (!rule || rule.sourceIds.length === 0) continue;
+			if (ruleIsEmpty(rule)) continue;
 			this.wrap(targetId);
 			this.refresh(targetId);
 		}
