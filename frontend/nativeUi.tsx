@@ -338,7 +338,7 @@ export function startNativeUi(next: NativeUiHooks): void {
 		try {
 			refresh();
 		} catch (error) {
-			console.error('[Exclude collections] native UI refresh failed:', error);
+			console.error('[Advanced sorting] native UI refresh failed:', error);
 		}
 	}, POLL_MS);
 }

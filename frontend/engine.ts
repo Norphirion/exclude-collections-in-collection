@@ -161,7 +161,7 @@ export class FilterEngine {
 				this.sourceSets.set(targetId, next);
 				this.refresh(targetId);
 			} catch (error) {
-				console.error(`[Exclude collections] Sync failed for ${targetId}:`, error);
+				console.error(`[Advanced sorting] Sync failed for ${targetId}:`, error);
 			}
 		}
 	}
@@ -228,7 +228,7 @@ export class FilterEngine {
 				this.wrapped.set(targetId, { origFilter });
 			}
 		} catch (error) {
-			console.error(`[Exclude collections] Could not wrap ${targetId}:`, error);
+			console.error(`[Advanced sorting] Could not wrap ${targetId}:`, error);
 		}
 	}
 
@@ -239,7 +239,7 @@ export class FilterEngine {
 			const collection = getStore()?.GetCollection(targetId);
 			if (collection) collection.m_filter = entry.origFilter;
 		} catch (error) {
-			console.error(`[Exclude collections] Could not unwrap ${targetId}:`, error);
+			console.error(`[Advanced sorting] Could not unwrap ${targetId}:`, error);
 		}
 		this.wrapped.delete(targetId);
 		this.sourceSets.delete(targetId);
@@ -251,7 +251,7 @@ export class FilterEngine {
 		try {
 			collection.UpdateApps(getAppPool(), []);
 		} catch (error) {
-			console.error(`[Exclude collections] Refresh failed for ${targetId}:`, error);
+			console.error(`[Advanced sorting] Refresh failed for ${targetId}:`, error);
 		}
 	}
 

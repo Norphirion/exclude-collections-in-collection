@@ -1,4 +1,4 @@
-# Exclude collections in collection
+# Advanced Sorting and Filtering
 
 A [Millennium](https://steambrew.app/) plugin that filters a Steam dynamic collection by the contents of your other collections, either excluding games that belong to them, or keeping only games that do.
 
@@ -17,12 +17,12 @@ Steam's dynamic collections can filter on tags, features, platforms and so on, b
 
 ## Installing
 
-Copy this folder into your Millennium `plugins/` directory (e.g. `…\Steam\millennium\plugins\exclude-collections-in-collection\`) and restart Steam, then enable it in Millennium's settings.
+Copy this folder into your Millennium `plugins/` directory (e.g. `…\Steam\millennium\plugins\advanced-sorting-and-filtering\`) and restart Steam, then enable it in Millennium's settings.
 
 Only the following are needed at runtime:
 
 ```
-exclude-collections-in-collection/
+advanced-sorting-and-filtering/
 ├── plugin.json
 └── .millennium/Dist/index.js
 ```
@@ -31,7 +31,7 @@ exclude-collections-in-collection/
 
 Open a dynamic collection's filter editor in your library, or start creating a new dynamic collection. Two extra buckets appear next to Steam's own, **Exclude collections** and **Include collections**. They can be used together: what the include list keeps is what the exclude list then trims. Pick collections from the dropdown; click a chip to remove it. Changes apply immediately, and a collection already used by one bucket is greyed out in the other.
 
-The same rules can also be edited from **Exclude collections in collection** in the Millennium Library Manager, which additionally lists every rule you have set.
+The same rules can also be edited from **Advanced Sorting and Filtering** in the Millennium Library Manager, which additionally lists every rule you have set.
 
 Only dynamic collections can be targeted. A static collection has no filter of its own, so pushing it through the filtering path would discard the membership you curated by hand.
 

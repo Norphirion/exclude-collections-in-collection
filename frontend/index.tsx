@@ -239,12 +239,12 @@ function stop(): void {
 	try {
 		stopNativeUi();
 	} catch (error) {
-		console.error('[Exclude collections] native UI teardown failed:', error);
+		console.error('[Advanced sorting] native UI teardown failed:', error);
 	}
 	try {
 		engine.teardown();
 	} catch (error) {
-		console.error('[Exclude collections] teardown failed:', error);
+		console.error('[Advanced sorting] teardown failed:', error);
 	}
 }
 
@@ -255,15 +255,15 @@ export default definePlugin(() => {
 		const ready = await waitForStore();
 		if (dismounted) return;
 		if (!ready) {
-			console.warn('[Exclude collections] collectionStore never became ready; rules not applied');
+			console.warn('[Advanced sorting] collectionStore never became ready; rules not applied');
 			return;
 		}
 		engine.applyRules(loadRules());
 		startNativeUi({ getRules: loadRules, setRule: applyRule });
-	})().catch((error) => console.error('[Exclude collections] Failed to apply stored rules:', error));
+	})().catch((error) => console.error('[Advanced sorting] Failed to apply stored rules:', error));
 
 	return {
-		title: 'Exclude collections in collection',
+		title: 'Advanced Sorting and Filtering',
 		icon: <IconsModule.Settings />,
 		content: <SettingsContent />,
 		onDismount: stop,

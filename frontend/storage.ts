@@ -1,7 +1,8 @@
 import { CollectionRule, LegacyCollectionRule, RuleMap } from './types';
 
-// Keeps the plugin's original name on purpose: renaming the key would orphan
-// every rule a user has already saved.
+// Deliberately unchanged across two renames of the plugin: this key is the only
+// thing tying a user to the rules they already saved, so it stays whatever the
+// very first release wrote, whatever the plugin ends up being called.
 const STORAGE_KEY = 'collection-filter-rules';
 
 function asIdList(value: unknown): string[] {
@@ -44,7 +45,7 @@ export function loadRules(): RuleMap {
 		}
 		return rules;
 	} catch (error) {
-		console.error('[Exclude collections] Failed to load rules:', error);
+		console.error('[Advanced sorting] Failed to load rules:', error);
 		return {};
 	}
 }
@@ -53,6 +54,6 @@ export function saveRules(rules: RuleMap): void {
 	try {
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(rules));
 	} catch (error) {
-		console.error('[Exclude collections] Failed to save rules:', error);
+		console.error('[Advanced sorting] Failed to save rules:', error);
 	}
 }
