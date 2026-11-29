@@ -1,4 +1,4 @@
-import { IconsModule, definePlugin, Field, DialogButton, DropdownItem, ToggleField } from '@steambrew/client';
+import { IconsModule, definePlugin, Field, DialogButton, DropdownItem, ToggleField } from 'millennium';
 import { useState, useEffect, useMemo } from 'react';
 import { FilterEngine, listCollections } from './engine';
 import { loadRules, saveRules } from './storage';

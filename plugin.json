@@ -1,7 +1,0 @@
-{
-    "name": "advanced-sorting-and-filtering",
-    "common_name": "Advanced Sorting and Filtering",
-    "description": "Advanced sorting and filtering for your Steam library, starting with collection membership.",
-    "version": "1.2.0",
-    "useBackend": false
-}

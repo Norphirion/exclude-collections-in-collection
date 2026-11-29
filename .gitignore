@@ -7,7 +7,10 @@ node_modules/
 .idea/
 *.swp
 
-# Build output. PluginDatabase's CI runs `pnpm install && pnpm run build` and
-# then packages the .millennium directory it produced, so shipping it here
-# would only risk publishing a stale bundle.
+# Build output. starlight writes the packed plugin to dist/ and its generated
+# editor types to .millennium/. The plugin store builds its own .star from the
+# sources, so neither belongs in git.
 .millennium/
+dist/
+.millennium/lsp/
+.luarc.json

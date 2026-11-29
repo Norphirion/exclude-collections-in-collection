@@ -1,0 +1,9 @@
+[plugin]
+id = "advanced-sorting-and-filtering"
+name = "Advanced Sorting and Filtering"
+version = "1.2.0"
+author = "Norphirion"
+description = "Advanced sorting and filtering for your Steam library, starting with collection membership."
+
+[frontend]
+entry = "frontend/index.tsx"

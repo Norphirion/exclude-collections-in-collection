@@ -1,25 +1,21 @@
 {
     "scripts": {
-        "dev": "millennium-ttc --build dev",
-        "build": "millennium-ttc --build prod"
+        "dev": "starlight watch",
+        "prebuild": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\"",
+        "build": "starlight pack --release --of dist",
+        "prepare": "starlight lsp"
     },
     "devDependencies": {
-        "@steambrew/client": "5.8.5",
-        "@steambrew/ttc": "3.3.7",
+        "@steambrew/starlight": "1.1.7",
         "@types/react": "19.1.1",
         "@types/react-dom": "19.1.1",
         "typescript": "5.9.3"
-    },
-    "pnpm": {
-        "overrides": {
-            "typescript": "5.9.3"
-        }
     },
     "type": "module",
     "name": "advanced-sorting-and-filtering",
     "version": "1.2.0",
     "description": "Advanced sorting and filtering for the Steam library",
-    "main": "./frontend/index.jsx",
+    "main": "./frontend/index.tsx",
     "author": "Norphirion",
     "license": "MIT"
 }

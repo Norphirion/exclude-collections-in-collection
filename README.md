@@ -17,15 +17,7 @@ Steam's dynamic collections can filter on tags, features, platforms and so on, b
 
 ## Installing
 
-Copy this folder into your Millennium `plugins/` directory (e.g. `…\Steam\millennium\plugins\advanced-sorting-and-filtering\`) and restart Steam, then enable it in Millennium's settings.
-
-Only the following are needed at runtime:
-
-```
-advanced-sorting-and-filtering/
-├── plugin.json
-└── .millennium/Dist/index.js
-```
+Requires Millennium 3.6 or later. Build the plugin (see below), then drag `dist/advanced-sorting-and-filtering.star` onto Millennium's plugin list and enable it in Millennium's settings. The single `.star` file is the whole plugin.
 
 ## Usage
 
@@ -42,7 +34,7 @@ npm install
 npm run build
 ```
 
-The bundle is written to `.millennium/Dist/index.js` by Millennium's compiler (`@steambrew/ttc`). It is not tracked in git, since the plugin store builds the plugin itself and packages the result, so build locally before copying the plugin into your Millennium plugins folder to test.
+The plugin is packed by Millennium's compiler, [starlight](https://www.npmjs.com/package/@steambrew/starlight), into `dist/advanced-sorting-and-filtering.star`. Neither `dist/` nor the generated editor types in `.millennium/` are tracked in git: the plugin store packs its own `.star` from the sources.
 
 ## How it works
 

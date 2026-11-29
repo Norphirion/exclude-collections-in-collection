@@ -1,4 +1,4 @@
-import { Dropdown, IconsModule, findClassModule } from '@steambrew/client';
+import { Dropdown, IconsModule, findClassModule } from 'millennium';
 import { createRoot, Root } from 'react-dom/client';
 import { FilterMode, RuleMap } from './types';
 
